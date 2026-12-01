@@ -17,7 +17,7 @@ test.after((t) => {
 
 test('createJob should create a job and return it', async (t) => {
   const { prisma } = t.context;
-  const jobData = { action: 'BUY', userId: 1, amount: '100.00' };
+  const jobData = { action: 'BUY', details: { userId: 1, amount: '100.00' }, poolName: 'example' };
 
   const createdJob = {
     id: 1,
@@ -29,7 +29,7 @@ test('createJob should create a job and return it', async (t) => {
 
   prisma.job.create.resolves(createdJob);
 
-  const result = await createJob(jobData, prisma);
+  const result = await createJob(jobData.action, jobData.details, jobData.poolName, prisma);
 
   t.true(prisma.job.create.calledOnceWithExactly({ data: jobData }));
   t.deepEqual(result, createdJob);
