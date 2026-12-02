@@ -23,11 +23,9 @@ RUN npm ci
 # Copy all application files, including the prisma directory
 COPY . .
 
-# Build the app
-RUN npm run build
-
-# Generate Prisma client
+# Generate the database client before Next.js loads the API routes.
 RUN npx prisma generate
+RUN npm run build
 
 # Prune non-production dependencies
 RUN npm prune --production
@@ -41,6 +39,7 @@ WORKDIR /app
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/package.json ./
+COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 
