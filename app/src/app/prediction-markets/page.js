@@ -4,12 +4,12 @@ import { useState, useEffect, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from '../app.module.css';
 import { NearContext } from '@/wallets/near';
-import { utils } from 'near-api-js';
+import { formatNearAmount, parseNearAmount } from '@near-js/utils';
 import PoolCard from '@/components/PoolCard';
 import Decimal from 'decimal.js';
 
 const CONTRACT_ID = 'smartpool.testnet';
-const STORAGE_DEPOSIT_AMOUNT = utils.format.parseNearAmount('0.00125');
+const STORAGE_DEPOSIT_AMOUNT = parseNearAmount('0.00125');
 
 export default function PredictionMarkets() {
   const router = useRouter();
@@ -102,7 +102,7 @@ export default function PredictionMarkets() {
       return;
     }
 
-    const depositAmount = utils.format.parseNearAmount(amount);
+    const depositAmount = parseNearAmount(amount);
 
     await wallet.callMethod({
       contractId: `${poolId}.${CONTRACT_ID}`,
@@ -142,7 +142,7 @@ export default function PredictionMarkets() {
         contractId: `${poolId}.${CONTRACT_ID}`,
         method: 'get_near_balance'
       });
-      return utils.format.formatNearAmount(balance || "0", 2) + " NEAR";
+      return formatNearAmount(balance || "0", 2) + " NEAR";
       } catch(error) {
         return "N/A";
       }

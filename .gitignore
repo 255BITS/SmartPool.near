@@ -1,4 +1,5 @@
 node_modules
 prompt.txt
 package-lock.json
+!/app/package-lock.json
 **/*.secrets

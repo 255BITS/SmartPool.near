@@ -5,7 +5,7 @@ import { useState, useEffect, useContext } from 'react';
 import { NearContext } from '@/wallets/near';
 import styles from '@/app/app.module.css';
 import Decimal from 'decimal.js';
-import { utils } from 'near-api-js';
+import { formatNearAmount } from '@near-js/utils';
 import { formatDistanceToNow } from 'date-fns';
 
 const CONTRACT_ID = 'smartpool.testnet';
@@ -118,7 +118,7 @@ export default function PoolDetails() {
           <p><strong>
             {poolEstimatedValue && poolEstimatedValue.totalNEAR && (
               <>
-              {utils.format.formatNearAmount(poolEstimatedValue.totalNEAR, 2)} NEAR (${poolEstimatedValue.totalUSD})
+              {formatNearAmount(poolEstimatedValue.totalNEAR, 2)} NEAR (${poolEstimatedValue.totalUSD})
               </>
             )}
           </strong></p>
@@ -133,7 +133,7 @@ export default function PoolDetails() {
             })}
           </ul>
           <p><strong>USDC:</strong> ${poolHoldings.USDC && Decimal(poolHoldings.USDC.amount).toFixed(2)}</p>
-          <p><strong>NEAR:</strong> {(poolHoldings.NEAR && utils.format.formatNearAmount(poolHoldings.NEAR.amount, 2)) || "Loading..."}</p>
+          <p><strong>NEAR:</strong> {(poolHoldings.NEAR && formatNearAmount(poolHoldings.NEAR.amount, 2)) || "Loading..."}</p>
 
           <h2>Pending Settlements</h2>
           <div className={styles.tableWrapper}>
@@ -158,7 +158,7 @@ export default function PoolDetails() {
                       <td>
                         {(settlement.iou_type === "Withdraw"
                           ? `${Decimal(settlement.amount).dividedBy(Decimal(1e24)).toFixed(3)} Tokens`
-                          : `${utils.format.formatNearAmount(settlement.amount, 2)} NEAR`
+                          : `${formatNearAmount(settlement.amount, 2)} NEAR`
                         )}
                       </td>
                       <td>

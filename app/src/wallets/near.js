@@ -1,7 +1,8 @@
 import { createContext } from 'react';
 
 // near api js
-import { providers, utils } from 'near-api-js';
+import { JsonRpcProvider } from '@near-js/providers';
+import { formatNearAmount, getTransactionLastResult } from '@near-js/utils';
 
 // wallet selector
 import '@near-wallet-selector/modal-ui/styles.css';
@@ -93,7 +94,7 @@ export class Wallet {
    */
   viewMethod = async ({ contractId, method, args = {} }) => {
     const url = `https://rpc.${this.networkId}.near.org`;
-    const provider = new providers.JsonRpcProvider({ url });
+    const provider = new JsonRpcProvider({ url });
 
     const encodedArgs = Buffer.from(JSON.stringify(args)).toString('base64');
     
@@ -139,7 +140,7 @@ export class Wallet {
       ],
     });
 
-    return providers.getTransactionLastResult(outcome);
+    return getTransactionLastResult(outcome);
   };
 
   /**
@@ -150,11 +151,11 @@ export class Wallet {
   getTransactionResult = async (txhash) => {
     const walletSelector = await this.selector;
     const { network } = walletSelector.options;
-    const provider = new providers.JsonRpcProvider({ url: network.nodeUrl });
+    const provider = new JsonRpcProvider({ url: network.nodeUrl });
 
     // Retrieve transaction result from the network
     const transaction = await provider.txStatus(txhash, 'unnused');
-    return providers.getTransactionLastResult(transaction);
+    return getTransactionLastResult(transaction);
   };
 
   /**
@@ -166,7 +167,7 @@ export class Wallet {
   getBalance = async (accountId) => {
     const walletSelector = await this.selector;
     const { network } = walletSelector.options;
-    const provider = new providers.JsonRpcProvider({ url: network.nodeUrl });
+    const provider = new JsonRpcProvider({ url: network.nodeUrl });
 
     // Retrieve account state from the network
     const account = await provider.query({
@@ -175,7 +176,7 @@ export class Wallet {
       finality: 'final',
     });
     // return amount on NEAR
-    return account.amount ? Number(utils.format.formatNearAmount(account.amount)) : 0;
+    return account.amount ? Number(formatNearAmount(account.amount)) : 0;
   };
 
   /**
@@ -197,7 +198,7 @@ export class Wallet {
   getAccessKeys = async (accountId) => {
     const walletSelector = await this.selector;
     const { network } = walletSelector.options;
-    const provider = new providers.JsonRpcProvider({ url: network.nodeUrl });
+    const provider = new JsonRpcProvider({ url: network.nodeUrl });
 
     // Retrieve account state from the network
     const keys = await provider.query({

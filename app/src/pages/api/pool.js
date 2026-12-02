@@ -1,6 +1,6 @@
 // pages/api/pool.js
 
-import { providers } from 'near-api-js';
+import { JsonRpcProvider } from '@near-js/providers';
 import PoolService from '@/services/poolService';
 import { fetchAndParseEvents, formatPrices } from '@/services/polyService';
 
@@ -9,7 +9,7 @@ const networkId = 'testnet';
 
 const viewMethod = async ({ contractId, method, args = {} }) => {
   const url = `https://rpc.${networkId}.near.org`;
-  const provider = new providers.JsonRpcProvider({ url });
+  const provider = new JsonRpcProvider({ url });
 
   const encodedArgs = Buffer.from(JSON.stringify(args)).toString('base64');
   
