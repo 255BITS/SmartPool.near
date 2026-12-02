@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start -p 8254",
     "test": "ava",
-    "migrate": "npx prisma migrate deploy",
+    "migrate": "prisma migrate deploy",
     "lint": "next lint"
   },
   "dependencies": {

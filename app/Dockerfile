@@ -1,7 +1,8 @@
 # Shared trust stage: dependency downloads AND the final runtime need the fix.
 # Alpine's 2026-10-20 update removes the compromised emSign/AAA root paths.
 FROM node:22.23.4-alpine3.23@sha256:6abbcf5dd6b231da109bcde1181db1d92bf78015ae1a9514d9807c1f857869db AS trusted
-RUN apk add --no-cache 'ca-certificates>=20261020-r0' && update-ca-certificates
+# Prisma detects Alpine's OpenSSL ABI during installation and again at startup.
+RUN apk add --no-cache 'ca-certificates>=20261020-r0' openssl && update-ca-certificates
 ENV NODE_OPTIONS="--use-openssl-ca" \
     SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     SSL_CERT_DIR=/etc/ssl/certs \
@@ -24,11 +25,11 @@ RUN npm ci
 COPY . .
 
 # Generate the database client before Next.js loads the API routes.
-RUN npx prisma generate
+RUN ./node_modules/.bin/prisma generate
 RUN npm run build
 
-# Prune non-production dependencies
-RUN npm prune --production
+# The runtime needs production modules and built pages. Next recreates its cache.
+RUN npm prune --omit=dev --no-audit --no-fund && rm -rf .next/cache
 
 # Stage 2: Create the production image
 FROM trusted
@@ -41,7 +42,6 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 
 # Add the migration and start command
 CMD ["sh", "-c", "npm run migrate && npm start"]
