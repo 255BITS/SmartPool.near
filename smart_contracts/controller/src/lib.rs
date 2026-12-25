@@ -5,6 +5,7 @@ use near_sdk::{
 };
 use near_sdk::store::IterableMap;
 use near_sdk::json_types::U128;
+use near_sdk::state::ContractState;
 
 use near_token::NearToken;
 
@@ -35,7 +36,7 @@ pub struct MainController {
 impl MainController {
     #[init]
     pub fn new(owner_id: AccountId) -> Self {
-        assert!(!env::state_exists(), "Already initialized");
+        assert!(!Self::state_exists(), "Already initialized");
         Self {
             owner_id,
             pools: IterableMap::new(StorageKey::Pools)

@@ -5,6 +5,7 @@ use near_sdk::{
 };
 use near_sdk::collections::{UnorderedMap};
 use near_sdk::json_types::U128;
+use near_sdk::state::ContractState;
 
 use near_token::NearToken;
 use near_contract_standards::fungible_token::{
@@ -58,7 +59,7 @@ pub struct PoolContract {
 impl PoolContract {
     #[init]
     pub fn new(name: String, symbol: String, authorized_account: AccountId, creator: AccountId) -> Self {
-        assert!(!env::state_exists(), "Contract is already initialized");
+        assert!(!Self::state_exists(), "Contract is already initialized");
 
         let metadata = FungibleTokenMetadata {
             spec: FT_METADATA_SPEC.to_string(),
