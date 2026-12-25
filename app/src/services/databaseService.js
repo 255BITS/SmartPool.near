@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from './prisma.js';
 
 export async function getUserBalance(userId) {
   const user = await prisma.user.findUnique({

@@ -1,10 +1,13 @@
 import test from 'ava';
 import sinon from 'sinon';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { createJob, getPendingJobs, updateJobStatus } from '../services/jobService.js';
 
 test.beforeEach((t) => {
-  t.context.prisma = new PrismaClient();
+  // The adapter only connects on the first query, and every query here is stubbed.
+  const adapter = new PrismaPg({ connectionString: 'postgresql://localhost/unused' });
+  t.context.prisma = new PrismaClient({ adapter });
   t.context.prisma.job = { create: () => {}, update: () => {}, findMany: () => {} }; // Ensure job model is initialized
   sinon.stub(t.context.prisma.job, 'create');
   sinon.stub(t.context.prisma.job, 'update');

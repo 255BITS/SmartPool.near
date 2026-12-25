@@ -1,11 +1,13 @@
 import { NetworkId, EVMWalletChain } from '@/config';
-import { reconnect, http, createConfig } from "@wagmi/core";
-import { walletConnect, injected } from "@wagmi/connectors";
-import { createWeb3Modal } from "@web3modal/wagmi";
+import { createAppKit } from "@reown/appkit";
+import { defineChain } from "@reown/appkit/networks";
+import { WagmiAdapter } from "@reown/appkit-adapter-wagmi";
 
 // Config
-const near = {
+const near = defineChain({
   id: EVMWalletChain.chainId,
+  caipNetworkId: `eip155:${EVMWalletChain.chainId}`,
+  chainNamespace: "eip155",
   name: EVMWalletChain.name,
   nativeCurrency: {
     decimals: 18,
@@ -23,22 +25,29 @@ const near = {
     },
   },
   testnet: NetworkId === "testnet",
-};
+});
 
 // Get your projectId at https://cloud.reown.com
 const projectId = '5bb0fe33763b3bea40b8d69e4269b4ae';
 
-export const wagmiConfig = createConfig({
-  chains: [near],
-  transports: { [near.id]: http() },
-  connectors: [
-    walletConnect({ projectId, showQrModal: false }),
-    injected({ shimDisconnect: true }),
-  ],
+// AppKit adds the WalletConnect and injected connectors itself, and restores the
+// login state on page reload.
+const wagmiAdapter = new WagmiAdapter({ projectId, networks: [near] });
+
+export const wagmiConfig = wagmiAdapter.wagmiConfig;
+
+// Modal for login. NEAR only supports plain Ethereum accounts, so leave out the
+// options that create smart contract accounts.
+export const web3Modal = createAppKit({
+  adapters: [wagmiAdapter],
+  projectId,
+  networks: [near],
+  defaultNetwork: near,
+  coinbasePreference: "eoaOnly",
+  features: {
+    email: false,
+    socials: false,
+    swaps: false,
+    onramp: false,
+  },
 });
-
-// Preserve login state on page reload
-reconnect(wagmiConfig);
-
-// Modal for login
-export const web3Modal = createWeb3Modal({ wagmiConfig, projectId });
