@@ -1,6 +1,6 @@
 # Shared trust stage: dependency downloads AND the final runtime need the fix.
 # Alpine's 2026-10-20 update removes the compromised emSign/AAA root paths.
-FROM node:22.23.4-alpine3.23@sha256:6abbcf5dd6b231da109bcde1181db1d92bf78015ae1a9514d9807c1f857869db AS trusted
+FROM node:22.24.0-alpine3.25@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS trusted
 # Prisma detects Alpine's OpenSSL ABI during installation and again at startup.
 RUN apk add --no-cache 'ca-certificates>=20261020-r0' openssl && update-ca-certificates
 ENV NODE_OPTIONS="--use-openssl-ca" \
