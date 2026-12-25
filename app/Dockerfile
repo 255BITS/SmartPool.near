@@ -1,6 +1,6 @@
 # Shared trust stage: dependency downloads AND the final runtime need the fix.
 # Alpine's 2026-10-20 update removes the compromised emSign/AAA root paths.
-FROM node:22.24.0-alpine3.25@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS trusted
+FROM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS trusted
 # Prisma detects Alpine's OpenSSL ABI during installation and again at startup.
 RUN apk add --no-cache 'ca-certificates>=20261020-r0' openssl && update-ca-certificates
 ENV NODE_OPTIONS="--use-openssl-ca" \
@@ -42,6 +42,7 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/prisma.config.js ./
 
 # Add the migration and start command
 CMD ["sh", "-c", "npm run migrate && npm start"]

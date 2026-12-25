@@ -1,12 +1,17 @@
 #!/bin/bash
 set -e
 
+# near-sdk only targets the chain when cargo-near sets `--cfg near`. cargo-near also runs wasm-opt.
+OUT=target/wasm32-unknown-unknown/release
+
 # Build the pool contract
 echo "Building pool contract..."
-cargo build --release -p pool --target wasm32-unknown-unknown
+cargo near build non-reproducible-wasm --no-abi --manifest-path pool/Cargo.toml --out-dir target/contracts
 
-wasm-opt -Oz target/wasm32-unknown-unknown/release/pool.wasm -o target/wasm32-unknown-unknown/release/pool_optimized.wasm
+# The controller embeds this file at compile time.
+mkdir -p "$OUT"
+cp target/contracts/pool.wasm "$OUT/pool_optimized.wasm"
 
 # Build the controller contract
 echo "Building controller contract..."
-cargo build --release -p controller --target wasm32-unknown-unknown
+cargo near build non-reproducible-wasm --no-abi --manifest-path controller/Cargo.toml --out-dir target/contracts
