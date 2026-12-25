@@ -128,8 +128,8 @@ of those production checks have passed.
 The [2026-10-21 Node security release](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases)
 includes a native CA fix in Node 22.23.4. As of 2026-10-22 its
 `22.23.4-alpine3.23` image is published for Linux amd64 and arm64. The alternative
-Dockerfile pins that native-fixed multi-platform image by digest and retains
-exclusive patched OS trust. This prepares the image source; it does not activate
-Netcup or a separate oracle/hosted agent. The parked Netcup service's system Node
+Dockerfile now pins the later `22.24.0-alpine3.25` security release, a
+multi-platform image, by digest and retains exclusive patched OS trust. This
+prepares the image source; it does not activate Netcup or a separate oracle/hosted agent. The parked Netcup service's system Node
 20.19.2 still needs a supported-runtime decision before any separately authorized
 reactivation.
