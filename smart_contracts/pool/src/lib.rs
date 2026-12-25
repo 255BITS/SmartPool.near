@@ -1,11 +1,9 @@
 // Import necessary modules and crates
 use near_sdk::{
-    env, near_bindgen, AccountId, Promise, PanicOnDefault, BorshStorageKey,
+    env, near, AccountId, Promise, PanicOnDefault, BorshStorageKey,
     PromiseOrValue,
 };
 use near_sdk::collections::{UnorderedMap};
-use near_sdk::borsh::{self, BorshDeserialize, BorshSerialize};
-use near_sdk::serde::{Deserialize, Serialize};
 use near_sdk::json_types::U128;
 
 use near_token::NearToken;
@@ -20,8 +18,8 @@ use near_contract_standards::storage_management::{StorageManagement, StorageBala
 type Balance = u128;
 
 // Data structures for IOUs
-#[derive(BorshDeserialize, BorshSerialize, Serialize, Deserialize, Debug, Clone)]
-#[serde(crate = "near_sdk::serde")]
+#[near(serializers = [borsh, json])]
+#[derive(Debug, Clone)]
 pub struct IOUReceipt {
     pub iou_id: u64,
     pub amount: Balance,
@@ -29,23 +27,24 @@ pub struct IOUReceipt {
     pub iou_type: IOUType,
 }
 
-#[derive(BorshDeserialize, BorshSerialize, Serialize, Deserialize, Debug, PartialEq, Clone)]
-#[serde(crate = "near_sdk::serde")]
+#[near(serializers = [borsh, json])]
+#[derive(Debug, PartialEq, Clone)]
 pub enum IOUType {
     Deposit,
     Withdraw,
 }
 
 // Storage keys for collections
-#[derive(BorshStorageKey, BorshSerialize)]
+#[near(serializers = [borsh])]
+#[derive(BorshStorageKey)]
 pub enum StorageKey {
     Token,
     IOUs,
 }
 
 // Main contract structure
-#[near_bindgen]
-#[derive(BorshDeserialize, BorshSerialize, PanicOnDefault)]
+#[near(contract_state)]
+#[derive(PanicOnDefault)]
 pub struct PoolContract {
     token: FungibleToken,
     token_metadata: FungibleTokenMetadata,
@@ -55,7 +54,7 @@ pub struct PoolContract {
     creator: AccountId,
 }
 
-#[near_bindgen]
+#[near]
 impl PoolContract {
     #[init]
     pub fn new(name: String, symbol: String, authorized_account: AccountId, creator: AccountId) -> Self {
@@ -199,7 +198,9 @@ impl PoolContract {
         let amount_to_transfer: Balance = amount.into();
 
         // Transfer NEAR to the user
-        Promise::new(account_id.clone()).transfer(NearToken::from_yoctonear(amount_to_transfer));
+        Promise::new(account_id.clone())
+            .transfer(NearToken::from_yoctonear(amount_to_transfer))
+            .detach();
 
         // Remove the IOU
         self.iou_receipts.remove(&iou_id);
@@ -212,7 +213,7 @@ impl PoolContract {
 }
 
 // Implement NEP-141 Fungible Token standard
-#[near_bindgen]
+#[near]
 impl FungibleTokenCore for PoolContract {
     #[payable]
     fn ft_transfer(
@@ -245,7 +246,7 @@ impl FungibleTokenCore for PoolContract {
 }
 
 // Implement Storage Management
-#[near_bindgen]
+#[near]
 impl StorageManagement for PoolContract {
     #[payable]
     fn storage_deposit(

@@ -1,10 +1,9 @@
 // Import necessary modules and crates
 use near_sdk::{
-    env, near_bindgen, AccountId, Promise, Gas, PanicOnDefault, BorshStorageKey,
-    PromiseResult
+    env, near, AccountId, Promise, Gas, PanicOnDefault, BorshStorageKey,
+    PromiseError
 };
 use near_sdk::store::IterableMap;
-use near_sdk::borsh::{self, BorshDeserialize, BorshSerialize};
 use near_sdk::json_types::U128;
 
 use near_token::NearToken;
@@ -18,20 +17,21 @@ const MIN_POOL_BALANCE: NearToken = NearToken::from_near(2);
 // Include the pool contract WASM code
 const POOL_WASM_BYTES: &[u8] = include_bytes!("../../target/wasm32-unknown-unknown/release/pool_optimized.wasm");
 
-#[derive(BorshStorageKey, BorshSerialize)]
+#[near(serializers = [borsh])]
+#[derive(BorshStorageKey)]
 pub enum StorageKey {
     Pools,
 }
 
 // Main controller contract
-#[near_bindgen]
-#[derive(BorshDeserialize, BorshSerialize, PanicOnDefault)]
+#[near(contract_state)]
+#[derive(PanicOnDefault)]
 pub struct MainController {
     owner_id: AccountId,
     pools: IterableMap<String, AccountId>, // Map of pool IDs to Account IDs
 }
 
-#[near_bindgen]
+#[near]
 impl MainController {
     #[init]
     pub fn new(owner_id: AccountId) -> Self {
@@ -92,8 +92,9 @@ impl MainController {
 
     pub fn on_pool_initialized(&mut self, pool_id: String, pool_account_id: AccountId) {
         assert_eq!(env::promise_results_count(), 1, "Expected one promise result");
-        match env::promise_result(0) {
-            PromiseResult::Successful(_) => {
+        // Only success or failure matters, so never read the returned bytes.
+        match env::promise_result_checked(0, 0) {
+            Ok(_) | Err(PromiseError::TooLong(_)) => {
                 // Store the pool in our records
                 self.pools.insert(pool_id.clone(), pool_account_id.clone());
                 env::log_str(&format!("Pool '{}' created at account '{}'", pool_id, pool_account_id));
